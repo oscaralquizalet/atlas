@@ -1930,6 +1930,79 @@ function gradoCanon(texto){
   }
   window.dispatchEvent(new Event('resize'));
 })();
+// Videos tutoriales: reproductor principal + lista de videos (el video solo se carga al reproducirlo)
+(function(){
+  var VIDEOS = [
+    { id: 'Os0zOzW8qnY', corto: 'Tutorial del Atlas', titulo: 'Tutorial Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Recorrido general por el Atlas digital.' },
+    { id: 'QlLOjzwv92M', corto: 'Herramientas', titulo: 'Herramientas para el Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Buscador, zoom, medición, ubicación y pantalla completa.' },
+    { id: 'ZpPpkSLf_tA', corto: 'Revisión de informes', titulo: 'Revisión de informes para el Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Cómo revisar los informes de cada pueblo.' },
+    { id: 'YT_GE5UUdhE', corto: 'Dashboard', titulo: 'Dashboard del Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Cómo leer los datos del Resumen del Atlas.' }
+  ].filter(function(v){
+    var ok = /^[\w-]{11}$/.test(v.id);
+    if(!ok && window.console){ console.warn('Video omitido, falta su ID de YouTube:', v.corto); }
+    return ok;
+  });
+  var sec = document.getElementById('video-tutorial');
+  if(!sec || !VIDEOS.length) return;
+
+  var st = document.createElement('style');
+  st.textContent =
+    '.vs{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px;}'+
+    '.vs-player{position:relative;width:100%;padding-top:56.25%;border-radius:var(--radio);overflow:hidden;box-shadow:var(--sombra);background:#000;}'+
+    '.vs-player iframe,.vs-poster{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}'+
+    '.vs-poster{cursor:pointer;padding:0;background:#000 center/cover no-repeat;}'+
+    '.vs-play{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(149,28,35,.92);box-shadow:0 2px 10px rgba(0,0,0,.4);}'+
+    '.vs-play::after{content:"";position:absolute;left:28px;top:20px;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent #fff;}'+
+    '.vs-poster:hover .vs-play{background:#B02530;}'+
+    '.vs-caption{margin-top:10px;font-size:14px;line-height:1.4;color:var(--tinta-suave,#6b6657);}'+
+    '.vs-list{display:flex;flex-direction:column;gap:10px;}'+
+    '.vs-item{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:8px;border:1px solid #E3DDCF;border-radius:var(--radio);background:#fff;cursor:pointer;font:inherit;color:inherit;}'+
+    '.vs-item:hover{background:#EFEAE0;}'+
+    '.vs-item.on{border-color:#951C23;box-shadow:0 0 0 2px rgba(149,28,35,.18);}'+
+    '.vs-thumb{position:relative;flex:none;width:132px;aspect-ratio:16/9;border-radius:6px;background:#000 center/cover no-repeat;}'+
+    '.vs-num{position:absolute;left:6px;top:6px;background:#951C23;color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;}'+
+    '.vs-t{display:block;font-weight:700;font-size:14px;line-height:1.3;}'+
+    '.vs-d{display:block;font-size:12.5px;line-height:1.35;color:var(--tinta-suave,#6b6657);margin-top:3px;}'+
+    '@media (max-width:860px){.vs{grid-template-columns:1fr;}}';
+  document.head.appendChild(st);
+
+  var h2 = sec.querySelector('h2');
+  if(h2){ h2.textContent = 'Videos tutoriales'; }
+  var enlace = document.querySelector('nav a[href="#video-tutorial"]');
+  if(enlace){ enlace.textContent = 'Videos tutoriales'; }
+  var p = sec.querySelector('p');
+  if(p){ p.textContent = 'Para ayudarte con la navegación en este Atlas digital, mira esta serie de ' + VIDEOS.length + ' videos:'; }
+
+  var cont = document.createElement('div');
+  cont.className = 'vs';
+  cont.innerHTML = '<div><div class="vs-player"></div><div class="vs-caption"></div></div><div class="vs-list"></div>';
+  var viejo = sec.querySelector('.video-wrap');
+  if(viejo){ viejo.parentNode.replaceChild(cont, viejo); } else { sec.appendChild(cont); }
+  var player = cont.querySelector('.vs-player'), cap = cont.querySelector('.vs-caption'), lista = cont.querySelector('.vs-list');
+  var items = [];
+
+  function miniatura(id){ return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
+  function mostrar(i, reproducir){
+    var v = VIDEOS[i];
+    items.forEach(function(b, k){ b.classList.toggle('on', k === i); });
+    cap.textContent = v.titulo;
+    if(reproducir){
+      player.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0" title="' + escapeHtml(v.titulo) + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    } else {
+      player.innerHTML = '<button type="button" class="vs-poster" aria-label="Reproducir: ' + escapeHtml(v.titulo) + '" style="background-image:url(' + miniatura(v.id) + ');"><span class="vs-play"></span></button>';
+      player.firstChild.addEventListener('click', function(){ mostrar(i, true); });
+    }
+  }
+  VIDEOS.forEach(function(v, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'vs-item'; b.title = v.titulo;
+    b.innerHTML = '<span class="vs-thumb" style="background-image:url(' + miniatura(v.id) + ');"><span class="vs-num">' + (i + 1) + '</span></span>' +
+      '<span><span class="vs-t">' + escapeHtml(v.corto) + '</span>' + (v.desc ? '<span class="vs-d">' + escapeHtml(v.desc) + '</span>' : '') + '</span>';
+    b.addEventListener('click', function(){ mostrar(i, true); });
+    lista.appendChild(b); items.push(b);
+  });
+  mostrar(0, false);
+})();
 // IIALI
 (function(){
   var raw = refs['INSTITUTO IBEROAMERICANO DE LENGUAS INDÍGENAS'] || '';
