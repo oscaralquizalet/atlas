@@ -1932,11 +1932,12 @@ function gradoCanon(texto){
 })();
 // Videos tutoriales: reproductor principal + lista de videos (el video solo se carga al reproducirlo)
 (function(){
+  var LISTA = 'https://www.youtube.com/playlist?list=PLEivpKoLnKso';
   var VIDEOS = [
-    { id: 'Os0zOzW8qnY', corto: 'Tutorial del Atlas', titulo: 'Tutorial Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Recorrido general por el Atlas digital.' },
-    { id: 'QlLOjzwv92M', corto: 'Herramientas', titulo: 'Herramientas para el Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Buscador, zoom, medición, ubicación y pantalla completa.' },
-    { id: 'ZpPpkSLf_tA', corto: 'Revisión de informes', titulo: 'Revisión de informes para el Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Cómo revisar los informes de cada pueblo.' },
-    { id: 'YT_GE5UUdhE', corto: 'Dashboard', titulo: 'Dashboard del Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Cómo leer los datos del Resumen del Atlas.' }
+    { id: 'A3Tfj4y6iak', corto: 'Tutorial', titulo: 'Tutorial Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Recorrido general por el Atlas digital.' },
+    { id: 'h6_ASmhBnqQ', corto: 'Herramientas', titulo: 'Herramientas para el Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Buscador, zoom, medición, ubicación y pantalla completa.' },
+    { id: '-yxTtRf4BIk', corto: 'Dashboard', titulo: 'Dashboard del Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Cómo leer los datos del Resumen del Atlas.' },
+    { id: 'FToBbLx0gvY', corto: 'Informes', titulo: 'Revisión de informes para el Atlas Digital de Lenguas Indígenas en Peligro en la Amazonía Boliviana', desc: 'Cómo revisar los informes de cada pueblo.' }
   ].filter(function(v){
     var ok = /^[\w-]{11}$/.test(v.id);
     if(!ok && window.console){ console.warn('Video omitido, falta su ID de YouTube:', v.corto); }
@@ -1963,6 +1964,8 @@ function gradoCanon(texto){
     '.vs-num{position:absolute;left:6px;top:6px;background:#951C23;color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;}'+
     '.vs-t{display:block;font-weight:700;font-size:14px;line-height:1.3;}'+
     '.vs-d{display:block;font-size:12.5px;line-height:1.35;color:var(--tinta-suave,#6b6657);margin-top:3px;}'+
+    '.vs-todos{display:block;text-align:center;padding:10px 12px;border:1px solid #951C23;border-radius:var(--radio);color:#951C23;font-weight:700;font-size:14px;text-decoration:none;background:#fff;}'+
+    '.vs-todos:hover{background:#951C23;color:#fff;}'+
     '@media (max-width:860px){.vs{grid-template-columns:1fr;}}';
   document.head.appendChild(st);
 
@@ -2001,6 +2004,12 @@ function gradoCanon(texto){
     b.addEventListener('click', function(){ mostrar(i, true); });
     lista.appendChild(b); items.push(b);
   });
+  if(/list=PL[\w-]{20,}/.test(LISTA)){
+    var a = document.createElement('a');
+    a.className = 'vs-todos'; a.href = LISTA; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Ver la lista completa en YouTube ↗';
+    lista.appendChild(a);
+  }
   mostrar(0, false);
 })();
 // IIALI
