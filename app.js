@@ -31,10 +31,18 @@ function norm(s){
 var map = L.map('map', { zoomControl:true, minZoom:4, maxZoom:17 })
   .setView([-13.6, -65.0], 6);
 
-var baseCalles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap',
-  maxZoom: 19
-}).addTo(map);
+// Con doble clic (file://) OpenStreetMap bloquea el mapa; ahí se usa Esri.
+var baseCalles = (location.protocol === 'file:')
+  ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri',
+      maxZoom: 19
+    })
+  : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      referrerPolicy: 'strict-origin-when-cross-origin',
+      maxZoom: 19
+    });
+baseCalles.addTo(map);
 
 var baseSatelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
   attribution: 'Esri, Maxar, Earthstar Geographics',
