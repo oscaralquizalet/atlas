@@ -2012,6 +2012,57 @@ function gradoCanon(texto){
   }
   mostrar(0, false);
 })();
+// Informes: enlaces nuevos (2026/12) para los pueblos y las comunidades focalizadas
+(function(){
+  var BASE = 'https://www.iiali.org/wp-content/uploads/2026/12/';
+  var INFORMES = [
+    [['araona'], '01araona2026.pdf'],
+    [['baure','baures'], '02baure2026.pdf'],
+    [['cavineno'], '03cavineno2026.pdf'],
+    [['cayubaba'], '04cayubaba2026.pdf'],
+    [['chacobo'], '05chacobo2026.pdf'],
+    [['ejja','eja'], '06esseEjja2026.pdf'],
+    [['itonama'], '07itonama2026.pdf'],
+    [['joaquiniano'], '08joaquiniano2026.pdf'],
+    [['canichana','kanichana'], '09kanichana2026.pdf'],
+    [['machineri'], '10machineri2026.pdf'],
+    [['maropa'], '11maropa2026.pdf'],
+    [['more'], '12more2026.pdf'],
+    [['moseten','mosetene'], '13moseten2026.pdf'],
+    [['movima'], '14movima2026.pdf'],
+    [['ignaciano'], '15moxenoignaciano2026.pdf'],
+    [['trinitario'], '16moxenotrinitario2026.pdf'],
+    [['pacahuara'], '17pacahuara2026.pdf'],
+    [['siriono'], '18siriono2026.pdf'],
+    [['takana','tacana'], '19takana2026.pdf'],
+    [['tsimane','chimane'], '20tsimane2026.pdf'],
+    [['yaminawa','yaminahua'], '21yaminawa2026.pdf'],
+    [['yuqui','yuki'], '22yuki2026.pdf'],
+    [['yurakare','yuarakare'], '23yurakare2026.pdf']
+  ];
+  function buscar(texto){
+    var palabras = fotoSlug(texto).split('-'), url = null;
+    INFORMES.some(function(fila){
+      var hit = fila[0].some(function(w){ return palabras.indexOf(w) !== -1; });
+      if(hit){ url = BASE + fila[1]; }
+      return hit;
+    });
+    return url;
+  }
+  // Pueblos indígenas
+  ATLAS_DATA.pueblos.forEach(function(p){
+    var u = buscar(p.name);
+    if(u){ p.props['Mayor información'] = 'Informe: ' + u; }
+  });
+  // Comunidades focalizadas: se cambia solo el enlace del informe y se conserva el resto (p. ej. el mapa parlante)
+  ATLAS_DATA.comunidades.forEach(function(c){
+    var val = c.props['Mayor información'] || '';
+    var m = val.match(/informe_([A-Za-z_]+)\.pdf/i);
+    if(!m) return;
+    var u = buscar(m[1].replace(/_/g, ' '));
+    if(u){ c.props['Mayor información'] = val.replace(/https?:\/\/\S*informe_[A-Za-z_]+\.pdf/i, u); }
+  });
+})();
 // IIALI
 (function(){
   var raw = refs['INSTITUTO IBEROAMERICANO DE LENGUAS INDÍGENAS'] || '';
